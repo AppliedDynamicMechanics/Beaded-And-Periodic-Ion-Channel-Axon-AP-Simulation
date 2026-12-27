@@ -1,0 +1,73 @@
+Bootstrap: docker
+From: python:3.10-slim
+
+%labels
+    Description HH axon simulation with periodic ion channel distributions
+
+%files
+    main.py /app/main.py
+    inputs.py /app/inputs.py
+    distributions.py /app/distributions.py
+    outputs.py /app/outputs.py
+    mod/hhmain.mod /app/mod/hhmain.mod
+    mod/leak2.mod /app/mod/leak2.mod
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends \
+        gcc g++ make libncurses-dev libreadline-dev \
+        && rm -rf /var/lib/apt/lists/*
+
+    pip install --no-cache-dir \
+        "NEURON>=8.2" \
+        "numpy>=1.24" \
+        "matplotlib>=3.7" \
+        "scipy>=1.10"
+
+    cd /app && nrnivmodl mod
+
+    # Verify compiled mechanisms exist
+    MECHDIR=""
+    for d in /app/x86_64 /app/aarch64 /app/i686; do
+        if [ -d "$d" ]; then
+            MECHDIR="$d"
+            break
+        fi
+    done
+    if [ -z "$MECHDIR" ]; then
+        echo "ERROR: nrnivmodl did not produce a mechanism directory"
+        ls -la /app/
+        exit 1
+    fi
+    echo "Compiled mechanisms found in: $MECHDIR"
+    ls -la "$MECHDIR"
+
+%environment
+    export NEURON_MODULE_OPTIONS="-nogui"
+
+%runscript
+    mkdir -p outputs data_dump
+    # Symlink compiled mechanisms to CWD so NEURON auto-discovers them
+    for d in /app/x86_64 /app/aarch64 /app/i686; do
+        if [ -d "$d" ]; then
+            ln -sf "$d" "$(basename $d)" 2>/dev/null
+            break
+        fi
+    done
+    python /app/main.py "$@"
+    EXIT_CODE=$?
+    # Clean up symlink
+    rm -f x86_64 aarch64 i686 2>/dev/null
+    exit $EXIT_CODE
+
+%help
+    Hodgkin-Huxley axon simulation with periodic ion channel distributions.
+
+    Build:
+        apptainer build simulation.sif simulation.def
+
+    Run (outputs appear in current directory):
+        apptainer run simulation.sif
+
+    Outputs:
+        outputs/    - plots (SVG, PNG, JPG)
+        data_dump/  - pickled velocity and simulation data

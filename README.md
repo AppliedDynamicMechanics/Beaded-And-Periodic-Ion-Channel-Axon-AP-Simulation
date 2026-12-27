@@ -290,7 +290,3 @@ Independent potassium leak channel with its own reversal potential (`ekl`), sepa
 >   doi     = {}
 > }
 > ```
-
-## License
-
-TODO: Choose a license. [MIT](https://choosealicense.com/licenses/mit/) is a common choice for academic code — it allows anyone to use, modify, and distribute the code with attribution.

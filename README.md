@@ -35,7 +35,7 @@ Key features:
 ## Repository Structure
 
 ```
-├── main.py              # Simulation entry point — builds the axon, runs NEURON, generates outputs
+├── main.py              # Simulation entry point. Builds the axon, runs NEURON, generates outputs
 ├── inputs.py            # All configurable parameters (geometry, conductances, toggles, stimulation)
 ├── distributions.py     # Spatial distribution functions for ion channel conductances and radius
 ├── outputs.py           # Plotting, velocity calculation, and data export
@@ -54,7 +54,7 @@ Key features:
 
 ### Option A: Apptainer Container (Recommended)
 
-[Apptainer](https://apptainer.org/) (formerly Singularity) packages the simulation with all dependencies — Python, NEURON, compiled mechanisms, and numerical libraries — into a single portable file. This guarantees reproducible results regardless of the host system.
+[Apptainer](https://apptainer.org/) packages the simulation with all dependencies (Python, NEURON, compiled mechanisms, and numerical libraries) into a single portable file. This guarantees reproducible results regardless of the host system.
 
 #### Prerequisites
 
@@ -73,13 +73,6 @@ sudo add-apt-repository -y ppa:apptainer/ppa
 sudo apt update
 sudo apt install -y apptainer
 ```
-
-**Fedora / RHEL / CentOS**:
-```bash
-sudo dnf install -y apptainer
-```
-
-**HPC clusters**: Apptainer is often pre-installed. Check with `apptainer --version` or `module load apptainer`.
 
 #### Building the Container
 
@@ -107,14 +100,6 @@ To run with different settings, extract the default `inputs.py`, edit it, and bi
 apptainer exec simulation.sif cat /app/inputs.py > inputs.py
 # Edit inputs.py as needed
 apptainer run --bind inputs.py:/app/inputs.py simulation.sif
-```
-
-#### Useful Commands
-
-```bash
-apptainer inspect simulation.sif                                              # Container metadata
-apptainer exec simulation.sif python -c "import neuron; print(neuron.__version__)"  # NEURON version
-apptainer shell simulation.sif                                                # Interactive shell
 ```
 
 ---
@@ -157,7 +142,7 @@ All simulation parameters are defined in `inputs.py`. Edit this file to change t
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `num_axons` | 40 | Number of axon sections |
+| `num_axons` | 20 | Number of axon sections |
 | `total_length` | 5000 | Total axon length (um) |
 | `segments` | 25001 | Compartments per section (spatial resolution) |
 | `base_radius` | 1.0 | Base axon radius (um) |
@@ -172,8 +157,6 @@ All simulation parameters are defined in `inputs.py`. Edit this file to change t
 | `use_periodic_gKl` | False | Enable periodic K⁺ leak distribution |
 | `g_max` | 0.3 | Na⁺ max conductance (S/cm²) |
 | `gkbar_max` | 0.03 | K⁺ max conductance (S/cm²) |
-| `rescale_gna` | 1.0 | Na⁺ conductance normalization factor |
-| `rescale_gk` | 1.0 | K⁺ conductance normalization factor |
 
 ### Beading (Geometric Morphology)
 
@@ -240,7 +223,7 @@ Central configuration file. Defines all simulation parameters: axon geometry, io
 Defines four spatial distribution functions evaluated at each compartment:
 
 - **`gnabar_func(x)`** — Na⁺ conductance. When periodic, channels are confined to the central band [4/9, 5/9] of each period with a Gaussian profile. Conductance is reduced in bead regions by `damage_percent`.
-- **`gkbar_func(x)`** — K⁺ conductance. Supports out-of-phase placement (band at edges [0, 1/9] of the period) or in-phase (same band as Na⁺).
+- **`gkbar_func(x)`** — K⁺ conductance. Supports out-of-phase placement (band at edges [-1/18, 1/18] of the period) or in-phase (same band as Na⁺).
 - **`gkl_func(x)`** — Optional periodic K⁺ leak conductance.
 - **`radius_func(x)`** — Axon radius. Supports sinusoidal variation, half-sinusoidal bumps with gaps (beading), pearl-string patterns, and single-bead configurations.
 
@@ -279,7 +262,6 @@ Independent potassium leak channel with its own reversal potential (`ekl`), sepa
 
 ## Citation
 
-> **TODO**: Add paper citation here.
 >
 > ```bibtex
 > @article{TODO,
